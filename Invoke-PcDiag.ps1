@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Запускает проверки из PcDiag\Checks, печатает сводку, копирует её в буфер обмена
-    и сохраняет summary.txt и result.json в папку reports рядом со скриптом.
+    и сохраняет summary.txt и result.json в папку reports рядом со скриптом, а рядом с папкой — zip-архив.
     Если туда записать нельзя (например, общая папка только для чтения) — в %TEMP%.
 
     Коды выхода: 0 — отчёт сохранён; 1 — не то окружение (нет прав, 32-битная PowerShell);
@@ -109,6 +109,11 @@ $meta = [ordered]@{
 }
 $summary = Write-PcDiagReport -Result $results -Meta $meta -Path $target
 
+# Без архива отчёт всё равно есть в папке, поэтому ошибка архивации запуск не роняет.
+$archive = $null
+try { $archive = Compress-PcDiagReport -Path $target }
+catch { Write-Host ('Архив не создан: {0}' -f $_.Exception.Message) -ForegroundColor Yellow }
+
 # --- Вывод -----------------------------------------------------------------
 $colors = [ordered]@{ '[FAIL]' = 'Red'; '[WARN]' = 'Yellow'; '[ERR ]' = 'Magenta'; '[SKIP]' = 'DarkGray'; '[ OK ]' = 'Green' }
 Write-Host ''
@@ -129,4 +134,5 @@ if (-not $NoClipboard) {
     }
 }
 Write-Host "Отчёт: $target" -ForegroundColor Cyan
+if ($archive) { Write-Host "Архив: $archive" -ForegroundColor Cyan }
 exit 0

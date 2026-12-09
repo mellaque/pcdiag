@@ -17,4 +17,5 @@ Export-ModuleMember -Function @(
     'Invoke-PcDiagCheck'
     'Format-PcDiagSummary'
     'Write-PcDiagReport'
+    'Compress-PcDiagReport'
 )

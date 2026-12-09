@@ -75,6 +75,27 @@ function Write-PcDiagReport {
     $summary
 }
 
+function Compress-PcDiagReport {
+    <#
+    .SYNOPSIS
+        Упаковывает содержимое папки отчёта в <папка>.zip рядом с ней и возвращает путь к архиву.
+        Один файл удобнее забрать через AnyDesk или приложить к заявке, чем папку.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [string]$Path)
+
+    $fullPath = (Resolve-Path -LiteralPath $Path).ProviderPath.TrimEnd('\', '/')
+    $items = @(Get-ChildItem -LiteralPath $fullPath | ForEach-Object { $_.FullName })
+    if ($items.Count -eq 0) { throw "В папке отчёта нет файлов: $fullPath" }
+
+    $zip = $fullPath + '.zip'
+    # В Windows PowerShell 5.1 полоса прогресса Compress-Archive заметно тормозит и мигает в консоли.
+    $ProgressPreference = 'SilentlyContinue'
+    Compress-Archive -LiteralPath $items -DestinationPath $zip -Force
+    $zip
+}
+
 function Write-PcDiagTextFile {
     <#
     Set-Content -Encoding UTF8 пишет BOM в 5.1 и не пишет в 7.

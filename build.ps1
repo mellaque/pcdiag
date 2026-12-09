@@ -128,6 +128,7 @@ function Invoke-Smoke {
     & $exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Invoke-PcDiag.ps1') -OutputPath $smokeDir -NoClipboard
     if ($LASTEXITCODE -ne 0) { throw "Invoke-PcDiag.ps1 завершился с кодом $LASTEXITCODE" }
 
+    # Рядом с папкой лежит архив отчёта, поэтому берём только папки.
     $reportDir = @(Get-ChildItem -LiteralPath $smokeDir -Directory)
     if ($reportDir.Count -ne 1) { throw "Ожидалась одна папка отчёта, найдено $($reportDir.Count)" }
     $jsonPath = Join-Path $reportDir[0].FullName 'result.json'
@@ -140,7 +141,9 @@ function Invoke-Smoke {
         $broken | ForEach-Object { Write-Host ("{0}: {1} — {2}" -f $_.Id, $_.Status, $_.Summary) -ForegroundColor Red }
         throw "Smoke: проверок с ошибкой $($broken.Count)"
     }
-    Write-Host ("Smoke: проверок {0}, ошибок нет" -f @($report.Checks).Count) -ForegroundColor Green
+    $zipPath = $reportDir[0].FullName + '.zip'
+    if (-not (Test-Path -LiteralPath $zipPath)) { throw "Smoke: нет архива отчёта $zipPath" }
+    Write-Host ("Smoke: проверок {0}, ошибок нет, архив на месте" -f @($report.Checks).Count) -ForegroundColor Green
 }
 
 foreach ($step in $Task) {

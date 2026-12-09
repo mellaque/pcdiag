@@ -97,3 +97,41 @@ Describe 'Write-PcDiagReport' {
         $jsonText | Should -Not -Match 'Date\('
     }
 }
+
+Describe 'Compress-PcDiagReport' {
+    BeforeAll {
+        # В Windows PowerShell 5.1 классы ZipFile не загружены по умолчанию.
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+        function Get-ZipEntryName {
+            param([string]$Path)
+            $archive = [IO.Compression.ZipFile]::OpenRead($Path)
+            try { @($archive.Entries | ForEach-Object { $_.FullName } | Sort-Object) }
+            finally { $archive.Dispose() }
+        }
+
+        $dir = Join-Path $TestDrive 'pcdiag_TEST-PC_20261127_120000'
+        $null = Write-PcDiagReport -Result @(New-TestResult -Id 'A' -Status 'OK' -Summary 'ok') -Meta $meta -Path $dir
+        $zip = Compress-PcDiagReport -Path $dir
+    }
+
+    It 'кладёт архив рядом с папкой отчёта, с тем же именем' {
+        $zip | Should -Be ($dir + '.zip')
+        Test-Path -LiteralPath $zip | Should -BeTrue
+    }
+
+    It 'в архиве ровно summary.txt и result.json' {
+        (Get-ZipEntryName -Path $zip) -join ',' | Should -Be 'result.json,summary.txt'
+    }
+
+    It 'повторный запуск перезаписывает архив' {
+        { Compress-PcDiagReport -Path $dir } | Should -Not -Throw
+    }
+
+    It 'пустая папка — понятная ошибка, а не пустой архив' {
+        $empty = Join-Path $TestDrive 'empty'
+        $null = New-Item -ItemType Directory -Path $empty
+        { Compress-PcDiagReport -Path $empty } | Should -Throw -ExpectedMessage '*нет файлов*'
+        Test-Path -LiteralPath ($empty + '.zip') | Should -BeFalse
+    }
+}

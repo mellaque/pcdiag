@@ -1,6 +1,6 @@
 ﻿@{
     RootModule           = 'PcDiag.psm1'
-    ModuleVersion        = '0.1.0'
+    ModuleVersion        = '0.2.0'
     GUID                 = '3e5a3d9d-78f6-41db-a75f-fed92300a9ba'
     Author               = 'mellaque'
     Copyright            = '(c) 2026 mellaque. MIT License.'
@@ -12,6 +12,7 @@
         'Invoke-PcDiagCheck'
         'Format-PcDiagSummary'
         'Write-PcDiagReport'
+        'Compress-PcDiagReport'
     )
     CmdletsToExport      = @()
     VariablesToExport    = @()
