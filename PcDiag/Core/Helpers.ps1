@@ -140,9 +140,10 @@ function Get-PcDiagWinEvent {
     }
     catch {
         # Пустой результат: под фильтр ничего не попало, или такого источника на этом ПК нет
-        # (например, драйвера iaStorA или провайдера, не пишущего в этот журнал).
+        # (например, драйвера iaStorA или провайдера, не пишущего в этот журнал), или нет самого журнала
+        # (WLAN-AutoConfig на ПК без Wi-Fi).
         $id = [string]$_.FullyQualifiedErrorId
-        if ($id -like 'NoMatchingEventsFound*' -or $id -like 'NoMatchingProvidersFound*' -or $id -like 'LogsAndProvidersDontOverlap*') { return }
+        if ($id -like 'NoMatchingEventsFound*' -or $id -like 'NoMatchingProvidersFound*' -or $id -like 'NoMatchingLogsFound*' -or $id -like 'LogsAndProvidersDontOverlap*') { return }
         throw
     }
 }
